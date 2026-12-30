@@ -11,9 +11,9 @@ variable "kubernetes_version" {
 }
 
 variable "worker_count" {
-  description = "Number of worker nodes. Two lets us test pod spreading and node failure."
+  description = "Number of worker nodes. One fits a laptop with ~4 GB given to Docker; use 2+ to test node failure."
   type        = number
-  default     = 2
+  default     = 1
 }
 
 variable "gitops_repo_url" {
