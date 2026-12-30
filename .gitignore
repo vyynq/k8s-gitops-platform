@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl.bak
+crash.log
+
+# Local kubeconfig written by the kind cluster
+*.kubeconfig
+
+.DS_Store
