@@ -1,0 +1,207 @@
+# SLOs for catalog-api (rationale in docs/slo.md)
+#   availability: 99.5% of /api requests do not return a 5xx, over 30 days
+#   latency:      99% of /api requests complete in under 300 ms, over 30 days
+#
+# Alerts use multi-window, multi-burn-rate conditions (Google SRE workbook,
+# chapter 5): the long window shows the burn is significant, the short window
+# lets the alert resolve quickly once the issue is fixed.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: catalog-api-slo
+  namespace: monitoring
+spec:
+  groups:
+  - name: catalog-api-slo.recording
+    interval: 30s
+    rules:
+    - record: slo:catalog_api_errors:ratio_rate5m
+      expr: |
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[5m]))
+        /
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[5m]))
+    - record: slo:catalog_api_slow:ratio_rate5m
+      expr: |
+        1 - (
+          sum(rate(http_request_duration_seconds_bucket{job="catalog-api", route=~"/api/.*", le="0.3"}[5m]))
+          /
+          sum(rate(http_request_duration_seconds_count{job="catalog-api", route=~"/api/.*"}[5m]))
+        )
+    - record: slo:catalog_api_errors:ratio_rate30m
+      expr: |
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[30m]))
+        /
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[30m]))
+    - record: slo:catalog_api_slow:ratio_rate30m
+      expr: |
+        1 - (
+          sum(rate(http_request_duration_seconds_bucket{job="catalog-api", route=~"/api/.*", le="0.3"}[30m]))
+          /
+          sum(rate(http_request_duration_seconds_count{job="catalog-api", route=~"/api/.*"}[30m]))
+        )
+    - record: slo:catalog_api_errors:ratio_rate1h
+      expr: |
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[1h]))
+        /
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[1h]))
+    - record: slo:catalog_api_slow:ratio_rate1h
+      expr: |
+        1 - (
+          sum(rate(http_request_duration_seconds_bucket{job="catalog-api", route=~"/api/.*", le="0.3"}[1h]))
+          /
+          sum(rate(http_request_duration_seconds_count{job="catalog-api", route=~"/api/.*"}[1h]))
+        )
+    - record: slo:catalog_api_errors:ratio_rate2h
+      expr: |
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[2h]))
+        /
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[2h]))
+    - record: slo:catalog_api_slow:ratio_rate2h
+      expr: |
+        1 - (
+          sum(rate(http_request_duration_seconds_bucket{job="catalog-api", route=~"/api/.*", le="0.3"}[2h]))
+          /
+          sum(rate(http_request_duration_seconds_count{job="catalog-api", route=~"/api/.*"}[2h]))
+        )
+    - record: slo:catalog_api_errors:ratio_rate6h
+      expr: |
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[6h]))
+        /
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[6h]))
+    - record: slo:catalog_api_slow:ratio_rate6h
+      expr: |
+        1 - (
+          sum(rate(http_request_duration_seconds_bucket{job="catalog-api", route=~"/api/.*", le="0.3"}[6h]))
+          /
+          sum(rate(http_request_duration_seconds_count{job="catalog-api", route=~"/api/.*"}[6h]))
+        )
+    - record: slo:catalog_api_errors:ratio_rate1d
+      expr: |
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[1d]))
+        /
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[1d]))
+    - record: slo:catalog_api_slow:ratio_rate1d
+      expr: |
+        1 - (
+          sum(rate(http_request_duration_seconds_bucket{job="catalog-api", route=~"/api/.*", le="0.3"}[1d]))
+          /
+          sum(rate(http_request_duration_seconds_count{job="catalog-api", route=~"/api/.*"}[1d]))
+        )
+    - record: slo:catalog_api_errors:ratio_rate3d
+      expr: |
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[3d]))
+        /
+        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[3d]))
+    - record: slo:catalog_api_slow:ratio_rate3d
+      expr: |
+        1 - (
+          sum(rate(http_request_duration_seconds_bucket{job="catalog-api", route=~"/api/.*", le="0.3"}[3d]))
+          /
+          sum(rate(http_request_duration_seconds_count{job="catalog-api", route=~"/api/.*"}[3d]))
+        )
+  - name: catalog-api-slo.alerts
+    rules:
+    - alert: CatalogApiAvailabilityBudgetBurn
+      expr: |
+        slo:catalog_api_errors:ratio_rate1h > (14.4 * 0.005)
+        and
+        slo:catalog_api_errors:ratio_rate5m > (14.4 * 0.005)
+      for: 2m
+      labels:
+        severity: page
+        slo: availability
+        window: 1h/5m
+      annotations:
+        summary: catalog-api is burning its availability error budget 14.4x faster than sustainable
+        description: 'At this rate the 30-day availability budget is exhausted in about 50h. Runbook: docs/runbook.md#availability-budget-burn'
+    - alert: CatalogApiAvailabilityBudgetBurn
+      expr: |
+        slo:catalog_api_errors:ratio_rate6h > (6 * 0.005)
+        and
+        slo:catalog_api_errors:ratio_rate30m > (6 * 0.005)
+      for: 15m
+      labels:
+        severity: page
+        slo: availability
+        window: 6h/30m
+      annotations:
+        summary: catalog-api is burning its availability error budget 6x faster than sustainable
+        description: 'At this rate the 30-day availability budget is exhausted in about 120h. Runbook: docs/runbook.md#availability-budget-burn'
+    - alert: CatalogApiAvailabilityBudgetBurn
+      expr: |
+        slo:catalog_api_errors:ratio_rate1d > (3 * 0.005)
+        and
+        slo:catalog_api_errors:ratio_rate2h > (3 * 0.005)
+      for: 1h
+      labels:
+        severity: ticket
+        slo: availability
+        window: 1d/2h
+      annotations:
+        summary: catalog-api is burning its availability error budget 3x faster than sustainable
+        description: 'At this rate the 30-day availability budget is exhausted in about 240h. Runbook: docs/runbook.md#availability-budget-burn'
+    - alert: CatalogApiAvailabilityBudgetBurn
+      expr: |
+        slo:catalog_api_errors:ratio_rate3d > (1 * 0.005)
+        and
+        slo:catalog_api_errors:ratio_rate6h > (1 * 0.005)
+      for: 3h
+      labels:
+        severity: ticket
+        slo: availability
+        window: 3d/6h
+      annotations:
+        summary: catalog-api is burning its availability error budget 1x faster than sustainable
+        description: 'At this rate the 30-day availability budget is exhausted in about 720h. Runbook: docs/runbook.md#availability-budget-burn'
+    - alert: CatalogApiLatencyBudgetBurn
+      expr: |
+        slo:catalog_api_slow:ratio_rate1h > (14.4 * 0.01)
+        and
+        slo:catalog_api_slow:ratio_rate5m > (14.4 * 0.01)
+      for: 2m
+      labels:
+        severity: page
+        slo: latency
+        window: 1h/5m
+      annotations:
+        summary: catalog-api is burning its latency error budget 14.4x faster than sustainable
+        description: 'At this rate the 30-day latency budget is exhausted in about 50h. Runbook: docs/runbook.md#latency-budget-burn'
+    - alert: CatalogApiLatencyBudgetBurn
+      expr: |
+        slo:catalog_api_slow:ratio_rate6h > (6 * 0.01)
+        and
+        slo:catalog_api_slow:ratio_rate30m > (6 * 0.01)
+      for: 15m
+      labels:
+        severity: page
+        slo: latency
+        window: 6h/30m
+      annotations:
+        summary: catalog-api is burning its latency error budget 6x faster than sustainable
+        description: 'At this rate the 30-day latency budget is exhausted in about 120h. Runbook: docs/runbook.md#latency-budget-burn'
+    - alert: CatalogApiLatencyBudgetBurn
+      expr: |
+        slo:catalog_api_slow:ratio_rate1d > (3 * 0.01)
+        and
+        slo:catalog_api_slow:ratio_rate2h > (3 * 0.01)
+      for: 1h
+      labels:
+        severity: ticket
+        slo: latency
+        window: 1d/2h
+      annotations:
+        summary: catalog-api is burning its latency error budget 3x faster than sustainable
+        description: 'At this rate the 30-day latency budget is exhausted in about 240h. Runbook: docs/runbook.md#latency-budget-burn'
+    - alert: CatalogApiLatencyBudgetBurn
+      expr: |
+        slo:catalog_api_slow:ratio_rate3d > (1 * 0.01)
+        and
+        slo:catalog_api_slow:ratio_rate6h > (1 * 0.01)
+      for: 3h
+      labels:
+        severity: ticket
+        slo: latency
+        window: 3d/6h
+      annotations:
+        summary: catalog-api is burning its latency error budget 1x faster than sustainable
+        description: 'At this rate the 30-day latency budget is exhausted in about 720h. Runbook: docs/runbook.md#latency-budget-burn'

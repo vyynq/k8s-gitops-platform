@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: catalog-api
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/vyynq/k8s-gitops-platform.git
+    targetRevision: main
+    path: charts/catalog-api
+    helm:
+      releaseName: catalog-api
+      # The image tag in this file is bumped by CI on every release.
+      valueFiles:
+        - ../../gitops/values/catalog-api.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: catalog
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - CreateNamespace=true
