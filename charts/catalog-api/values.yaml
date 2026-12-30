@@ -9,6 +9,10 @@ service:
   port: 80
   targetPort: 8000
 
+probes:
+  # The 1s Kubernetes default caused restarts when the node was CPU-starved.
+  timeoutSeconds: 3
+
 resources:
   requests:
     cpu: 50m

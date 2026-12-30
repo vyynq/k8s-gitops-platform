@@ -54,12 +54,18 @@ spec:
               path: /readyz
               port: http
             periodSeconds: 5
+            timeoutSeconds: {{ .Values.probes.timeoutSeconds }}
+            failureThreshold: 3
           livenessProbe:
             httpGet:
               path: /healthz
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: {{ .Values.probes.timeoutSeconds }}
+            # Restarting a slow pod makes an overloaded node worse: give
+            # liveness more slack than readiness.
+            failureThreshold: 6
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
