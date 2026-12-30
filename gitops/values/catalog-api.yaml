@@ -7,7 +7,3 @@ serviceMonitor:
 
 loadgen:
   enabled: true
-
-# Chaos experiment 1 (see docs/experiments.md): 20% of /api requests fail.
-faults:
-  errorRate: 0.2
