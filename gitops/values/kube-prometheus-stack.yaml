@@ -26,6 +26,32 @@ prometheus:
       limits: { memory: 1Gi }
 
 alertmanager:
+  config:
+    route:
+      receiver: "null"
+      # One notification thread per SLO burn, whatever the window that fired.
+      group_by: [alertname, slo]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      routes:
+        - receiver: "null"
+          matchers: ['alertname = "Watchdog"']
+        - receiver: page
+          matchers: ['severity = "page"']
+        - receiver: ticket
+          matchers: ['severity = "ticket"']
+    inhibit_rules:
+      # A page already covers the same SLO: do not also open a ticket for it.
+      - source_matchers: ['severity = "page"']
+        target_matchers: ['severity = "ticket"']
+        equal: [alertname, slo]
+    # Receivers are placeholders on the local cluster; a real setup would add a
+    # PagerDuty / Opsgenie integration to "page" and a Slack channel to "ticket".
+    receivers:
+      - name: "null"
+      - name: page
+      - name: ticket
   alertmanagerSpec:
     resources:
       requests: { cpu: 10m, memory: 32Mi }
