@@ -1,0 +1,27 @@
+# Trimmed for a laptop: no HA, no Dex (local admin only), no notifications.
+dex:
+  enabled: false
+notifications:
+  enabled: false
+applicationSet:
+  replicas: 1
+
+configs:
+  params:
+    # TLS is terminated by kubectl port-forward on a local cluster.
+    server.insecure: true
+  cm:
+    timeout.reconciliation: 60s
+
+controller:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+repoServer:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+server:
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+redis:
+  resources:
+    requests: { cpu: 25m, memory: 32Mi }
