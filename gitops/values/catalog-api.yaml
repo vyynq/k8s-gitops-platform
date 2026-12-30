@@ -4,3 +4,6 @@ image:
 
 serviceMonitor:
   enabled: true
+
+loadgen:
+  enabled: true

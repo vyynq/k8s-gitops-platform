@@ -1,0 +1,51 @@
+{{- if .Values.loadgen.enabled }}
+# Steady synthetic traffic so the dashboards and SLO rules have data to work
+# with on a cluster nobody else is using.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-loadgen
+  labels:
+    app.kubernetes.io/name: {{ include "catalog-api.name" . }}-loadgen
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "catalog-api.name" . }}-loadgen
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "catalog-api.name" . }}-loadgen
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: loadgen
+          image: busybox:1.37
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              target="http://{{ .Release.Name }}.{{ .Release.Namespace }}.svc"
+              worker() {
+                while true; do
+                  wget -q -T 2 -O /dev/null "$target/api/items" || true
+                  wget -q -T 2 -O /dev/null "$target/api/items/$((RANDOM % 4 + 1))" || true
+                  sleep {{ .Values.loadgen.pause }}
+                done
+              }
+              for i in $(seq {{ .Values.loadgen.workers }}); do worker & done
+              wait
+          resources:
+            requests: { cpu: 10m, memory: 8Mi }
+            limits: { memory: 32Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+{{- end }}

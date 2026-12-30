@@ -36,3 +36,9 @@ serviceMonitor:
   interval: 15s
   labels:
     release: monitoring
+
+# In-cluster traffic generator (busybox + wget). Roughly workers * 2 / pause req/s.
+loadgen:
+  enabled: false
+  workers: 3
+  pause: 0.5
