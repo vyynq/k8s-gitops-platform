@@ -17,7 +17,7 @@ spec:
     rules:
     - record: slo:catalog_api_errors:ratio_rate5m
       expr: |
-        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[5m]))
+        (sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[5m])) or vector(0))
         /
         sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[5m]))
     - record: slo:catalog_api_slow:ratio_rate5m
@@ -29,7 +29,7 @@ spec:
         )
     - record: slo:catalog_api_errors:ratio_rate30m
       expr: |
-        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[30m]))
+        (sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[30m])) or vector(0))
         /
         sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[30m]))
     - record: slo:catalog_api_slow:ratio_rate30m
@@ -41,7 +41,7 @@ spec:
         )
     - record: slo:catalog_api_errors:ratio_rate1h
       expr: |
-        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[1h]))
+        (sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[1h])) or vector(0))
         /
         sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[1h]))
     - record: slo:catalog_api_slow:ratio_rate1h
@@ -53,7 +53,7 @@ spec:
         )
     - record: slo:catalog_api_errors:ratio_rate2h
       expr: |
-        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[2h]))
+        (sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[2h])) or vector(0))
         /
         sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[2h]))
     - record: slo:catalog_api_slow:ratio_rate2h
@@ -65,7 +65,7 @@ spec:
         )
     - record: slo:catalog_api_errors:ratio_rate6h
       expr: |
-        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[6h]))
+        (sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[6h])) or vector(0))
         /
         sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[6h]))
     - record: slo:catalog_api_slow:ratio_rate6h
@@ -77,7 +77,7 @@ spec:
         )
     - record: slo:catalog_api_errors:ratio_rate1d
       expr: |
-        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[1d]))
+        (sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[1d])) or vector(0))
         /
         sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[1d]))
     - record: slo:catalog_api_slow:ratio_rate1d
@@ -89,7 +89,7 @@ spec:
         )
     - record: slo:catalog_api_errors:ratio_rate3d
       expr: |
-        sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[3d]))
+        (sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*", status=~"5.."}[3d])) or vector(0))
         /
         sum(rate(http_requests_total{job="catalog-api", route=~"/api/.*"}[3d]))
     - record: slo:catalog_api_slow:ratio_rate3d
