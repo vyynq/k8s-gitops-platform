@@ -1,0 +1,38 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/vyynq/catalog-api
+  tag: ""            # defaults to the chart appVersion; CI pins it to the commit sha
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80
+  targetPort: 8000
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+# Fault injection knobs, see app/main.py. Left at zero outside of experiments.
+faults:
+  latencyMs: 0
+  errorRate: 0
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  minAvailable: 1
+
+# Requires the Prometheus Operator CRDs (installed by kube-prometheus-stack).
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  labels:
+    release: monitoring
